@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С днём рождения, Анастасия Дмитриевна!</title>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#4a1f3d;color:#3a1830;font:16px/1.5 Nunito,sans-serif;padding:24px 14px}
+main{max-width:440px;margin:auto;background:#fdf1f4;border-radius:22px;overflow:hidden}
+section{padding:24px;text-align:center}
+h1{font:400 40px/1.15 "Marck Script",cursive;margin:0 0 12px;color:#a3245f}
+p{margin:8px 0}
+.tear{border-top:3px dashed #4a1f3d}
+.left{font:400 88px/1 "Marck Script",cursive;color:#a3245f}
+.times{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 18px}
+.times input{position:absolute;opacity:0}
+.times span{display:block;padding:10px 0;border:2px solid #d9a3bb;border-radius:12px;cursor:pointer;font-weight:700}
+.times input:checked+span{background:#a3245f;border-color:#a3245f;color:#fff}
+.times input:focus-visible+span{outline:3px solid #e8a317}
+.times input:disabled+span{opacity:.3;cursor:default}
+button,.btn{display:block;width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:#a3245f;color:#fff;font:700 17px Nunito,sans-serif;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.plain{background:none;color:#a3245f}
+#popup{position:fixed;inset:0;background:rgba(40,10,32,.85);display:flex;align-items:center;justify-content:center;padding:18px}
+#popup[hidden]{display:none}
+.card{background:#fdf1f4;border-radius:22px;padding:24px;max-width:400px;width:100%;text-align:center;max-height:100%;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>С днём рождения, любимая!</h1>
+    <p>Анастасия Дмитриевна, пусть этот год будет тёплым, спокойным и счастливым. А об отдыхе позабочусь я.</p>
+    <p><b>Сертификат на 5 часов массажа всего тела</b><br>Мастер: Савва</p>
+  </section>
+  <section class="tear">
+    <p>У вас осталось (часы:минуты)</p>
+    <div class="left" id="left"></div>
+  </section>
+  <section class="tear">
+    <p><b>Массаж всего тела. Сколько минут?</b></p>
+    <div class="times" id="times"></div>
+    <button id="book" disabled>Забронировать массаж</button>
+  </section>
+</main>
+
+<div id="popup" hidden>
+  <div class="card">
+    <h1>Внимание!</h1>
+    <p><b>Отправьте скриншот этой брони исполнителю</b></p>
+    <p id="info"></p>
+    <a class="btn" href="https://t.me/savv_a" target="_blank">Открыть Telegram мастера</a>
+    <button id="close">Готово</button>
+    <button id="cancel" class="plain">Отменить бронь</button>
+  </div>
+</div>
+
+<script>
+const KEY = "massage-left";
+let left = 300;
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved !== null) left = Number(saved);
+} catch (e) {}
+
+const $ = id => document.getElementById(id);
+const clock = t => Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+let last = 0;
+
+for (let t = 15; t <= 60; t += 5) {
+  $("times").insertAdjacentHTML("beforeend",
+    `<label><input type="radio" name="t" value="${t}"><span>${t}</span></label>`);
+}
+
+function show() {
+  $("left").textContent = clock(left);
+  document.querySelectorAll("input[name=t]").forEach(i => {
+    i.checked = false;
+    i.disabled = Number(i.value) > left;
+  });
+  $("book").disabled = true;
+  try { localStorage.setItem(KEY, left); } catch (e) {}
+}
+
+$("times").onchange = () => $("book").disabled = false;
+
+$("book").onclick = () => {
+  last = Number(document.querySelector("input[name=t]:checked").value);
+  left -= last;
+  show();
+  $("info").innerHTML = "Массаж всего тела: <b>" + last + " минут</b><br>Дата брони: " +
+    new Date().toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short" }) +
+    "<br>Осталось: <b>" + clock(left) + "</b><br>Мастер Савва сообщит вам удобное время.";
+  $("popup").hidden = false;
+};
+
+$("close").onclick = () => $("popup").hidden = true;
+$("cancel").onclick = () => {
+  left += last;
+  show();
+  $("popup").hidden = true;
+};
+
+show();
+</script>
+</body>
+</html>
